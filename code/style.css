@@ -38,10 +38,29 @@ body {
 .canvas {
   grid-area: canvas;
   justify-self: stretch;
-  aspect-ratio: 1;
-  padding: 3rem 1rem;
+  padding: 1rem;
   background: var(--green);
 }
+
+.pixel-grid {
+  display: grid;
+  grid-template-columns: repeat(16, minmax(0, 1fr));
+  width: min(100%, 32rem);
+  aspect-ratio: 1;
+  margin: 1.5rem auto 0;
+  border: 1px solid #000;
+}
+
+.pixel {
+  min-width: 0;
+  padding: 0;
+  aspect-ratio: 1;
+  border: 1px solid #d5d5d5;
+  background: #fff;
+  cursor: pointer;
+}
+
+.pixel--black { background: #000; }
 
 h1 {
   font-size: clamp(1.4rem, 6vw, 2rem);
@@ -115,9 +134,10 @@ h1 {
     width: 100%;
     height: calc(100vh - 4rem);
     min-height: 34rem;
-    aspect-ratio: auto;
     padding-top: 4rem;
   }
+
+  .pixel-grid { width: min(100%, 32rem, calc(100vh - 15rem)); }
 }
 
 /* ---------- TV / grote schermen ---------- */

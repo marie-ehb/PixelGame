@@ -3,13 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Pixel Editor / Endless Runner</title>
+  <title>PixelGame</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <main class="layout">
     <section class="canvas" id="speelveld">
-      <h1>Pixel editor/ <br>endless <br>runner</h1>
+      <h1>PixelGame</h1>
+      <div class="pixel-grid" id="pixel-grid" role="grid" aria-label="Pixelrooster van 16 bij 16"></div>
     </section>
 
     <nav class="menu" aria-label="Onderdelen">
@@ -18,5 +19,6 @@
       <a class="tile tile--blue tile--large runner" href="#speelveld">Endless runner</a>
     </nav>
   </main>
+  <script src="pixelGrid.js"></script>
 </body>
 </html>
