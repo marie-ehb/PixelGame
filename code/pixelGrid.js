@@ -10,4 +10,4 @@ for (let row = 1; row <= 16; row++) {
   }
 }
 
-PixelTools.setupDrawing(pixelGrid);
+PixelTools.setupDrawing(pixelGrid, document.getElementById("delete-grid"));

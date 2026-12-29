@@ -39,7 +39,17 @@ const PixelTools = (() => {
     });
   });
 
-  function setupDrawing(pixelGrid) {
+  function clearGrid(pixelGrid) {
+    pixelGrid.querySelectorAll(".pixel").forEach((pixel) => {
+      paintPixel(pixel, "white");
+    });
+  }
+
+  function setupDrawing(pixelGrid, clearButton) {
+    clearButton.addEventListener("click", () => {
+      clearGrid(pixelGrid);
+    });
+
     pixelGrid.addEventListener("pointerdown", (event) => {
       if (event.button === 0 && event.target.matches(".pixel")) {
         event.preventDefault();
@@ -82,6 +92,7 @@ const PixelTools = (() => {
   return {
     setupDrawing,
     paintPixel,
+    clearGrid,
     applyActiveTool,
     setActiveTool,
     getActiveTool: () => activeTool

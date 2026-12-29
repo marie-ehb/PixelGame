@@ -2,6 +2,7 @@
   const tests = [];
   const pencilButton = document.querySelector('[data-tool="pencil"]');
   const eraseButton = document.querySelector('[data-tool="erase"]');
+  const deleteButton = document.getElementById("delete-grid");
   const pixelGrid = document.getElementById("pixel-grid");
 
   function test(name, run) {
@@ -57,6 +58,28 @@
 
     assert(!pixel.classList.contains("pixel--black"), "Erase moet pixel--black verwijderen.");
     assert(pixel.getAttribute("aria-label").endsWith(": wit"), "De aria-label moet wit zijn.");
+  });
+
+  test("Delete maakt alle pixels wit", () => {
+    const pixels = pixelGrid.querySelectorAll(".pixel");
+    pixels.forEach((pixel) => {
+      pixel.classList.add("pixel--black");
+      pixel.setAttribute(
+        "aria-label",
+        pixel.getAttribute("aria-label").replace(/: wit$/, ": zwart")
+      );
+    });
+
+    deleteButton.click();
+
+    assert(
+      Array.from(pixels).every((pixel) => !pixel.classList.contains("pixel--black")),
+      "Delete moet alle pixels wit maken."
+    );
+    assert(
+      Array.from(pixels).every((pixel) => pixel.getAttribute("aria-label").endsWith(": wit")),
+      "De aria-labels van alle pixels moeten wit aangeven."
+    );
   });
 
   test("Er kan worden gewisseld tussen Pencil en Erase", () => {

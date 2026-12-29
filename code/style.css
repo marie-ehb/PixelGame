@@ -47,6 +47,7 @@ body {
   display: grid;
   grid-template-columns: minmax(0, 5fr) minmax(0, 1fr);
   column-gap: clamp(0.75rem, 3vw, 1.75rem);
+  align-items: center;
   width: 100%;
   margin: 0 auto;
 }
@@ -87,23 +88,16 @@ h1 {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: clamp(1rem, 6vw, 2.875rem);
-  padding-top: clamp(4.5rem, 9vw, 7rem);
+  gap: clamp(0.75rem, 4vw, 2rem);
 }
 
-.tool-button,
-.color-button,
-.hex-input {
+.tool-button {
   border: 0;
   background: var(--slate);
   color: #fff;
   font: inherit;
   text-align: center;
   text-transform: uppercase;
-}
-
-.tool-button,
-.color-button {
   display: grid;
   place-items: center;
   width: 100%;
@@ -115,53 +109,16 @@ h1 {
 
 .tool-button { width: min(100%, 6rem); }
 
-.tool-button:hover,
-.color-button:hover { filter: brightness(1.08); }
+.tool-button:hover { filter: brightness(1.08); }
 
 .tool-button--active {
   outline: 3px solid #fff;
   outline-offset: -6px;
 }
 
-.tool-button:focus-visible,
-.color-button:focus-within,
-.hex-input:focus-visible {
+.tool-button:focus-visible {
   outline: 3px solid #fff;
   outline-offset: 3px;
-}
-
-.color-controls {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 2.85fr);
-  align-items: center;
-  gap: clamp(0.75rem, 3vw, 2rem);
-  width: 83%;
-  margin: 0.6rem auto 0;
-}
-
-.color-button {
-  position: relative;
-  width: min(100%, 6rem);
-  justify-self: center;
-}
-
-.color-button input {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0;
-  cursor: pointer;
-}
-
-.color-button span { pointer-events: none; }
-
-.hex-input {
-  width: 100%;
-  min-width: 0;
-  height: 2.875rem;
-  padding: 0.25rem;
-  font-size: clamp(0.9rem, 3vw, 1.5rem);
 }
 
 .tile {
