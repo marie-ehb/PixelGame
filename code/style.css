@@ -118,6 +118,11 @@ h1 {
 .tool-button:hover,
 .color-button:hover { filter: brightness(1.08); }
 
+.tool-button--active {
+  outline: 3px solid #fff;
+  outline-offset: -6px;
+}
+
 .tool-button:focus-visible,
 .color-button:focus-within,
 .hex-input:focus-visible {

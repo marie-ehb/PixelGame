@@ -22,8 +22,8 @@
           </div>
         </div>
         <div class="editor-tools" aria-label="Tekengereedschap">
-          <button class="tool-button" type="button">Pencil</button>
-          <button class="tool-button" type="button">Erase</button>
+          <button class="tool-button tool-button--active" type="button" data-tool="pencil" aria-pressed="true">Pencil</button>
+          <button class="tool-button" type="button" data-tool="erase" aria-pressed="false">Erase</button>
           <button class="tool-button" type="button">Delete</button>
         </div>
       </div>
@@ -35,6 +35,8 @@
       <a class="tile tile--blue tile--large runner" href="#speelveld">Endless runner</a>
     </nav>
   </main>
+  <script src="tools.js"></script>
   <script src="pixelGrid.js"></script>
+  <script src="tests/test.js"></script>
 </body>
 </html>
