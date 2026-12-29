@@ -8,9 +8,25 @@
 </head>
 <body>
   <main class="layout">
-    <section class="canvas" id="speelveld">
-      <h1>PixelGame</h1>
-      <div class="pixel-grid" id="pixel-grid" role="grid" aria-label="Pixelrooster van 16 bij 16"></div>
+    <section class="canvas" id="speelveld" aria-labelledby="editor-title">
+      <div class="editor-layout">
+        <div class="editor-main">
+          <h1 id="editor-title">Pixel Editor</h1>
+          <div class="pixel-grid" id="pixel-grid" role="grid" aria-label="Pixelrooster van 16 bij 16"></div>
+          <div class="color-controls">
+            <label class="color-button">
+              <input type="color" aria-label="Kleur kiezen" value="#ffffff">
+              <span>Color</span>
+            </label>
+            <input class="hex-input" type="text" aria-label="Hexkleur" value="#FFFFFF" maxlength="7">
+          </div>
+        </div>
+        <div class="editor-tools" aria-label="Tekengereedschap">
+          <button class="tool-button" type="button">Pencil</button>
+          <button class="tool-button" type="button">Erase</button>
+          <button class="tool-button" type="button">Delete</button>
+        </div>
+      </div>
     </section>
 
     <nav class="menu" aria-label="Onderdelen">

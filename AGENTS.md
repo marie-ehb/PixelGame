@@ -7,3 +7,4 @@ De gebruiker creëert een personage en achtergrond met pixel art en het programm
 
 ## Waar de specificatie staat
 De specificatie staat in `docs/specificatie.md`.
+

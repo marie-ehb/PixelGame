@@ -18,12 +18,12 @@ De gebruiker krijgt live feedback op de afbeeldingen die hij/zij maakt.
 ## De features die er misschien in komen
 - personage beweegt in scherm bij hover
 
-## De regels met voorbeelden en edge cases
+## De regels 
 - De gebruiker kan elke kleur van de kleurenwiel gebruiken in de pixel editor.
 - De personage en achtergrond hebben afzonderlijke pixel editors. 
 - Een pixel editor heeft meerdere buttons: brush, eraser en delete
 - Als de speler de personage of achtergrond verwijdert, wordt er een standaard personage en achtergrond gebruikt.
-- De scherm met personage en achtergrond is altijd zichtbaar.
+- Het scherm met personage en achtergrond is altijd zichtbaar.
 - De dimensies van de personage en achtergrond staan vast. 
 
 ## Wat er niet in komt

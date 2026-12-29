@@ -2,6 +2,7 @@
   --navy: #172334;
   --blue: #a3aeec;
   --green: #caf7d0;
+  --slate: #697b88;
   --text: #000;
   --gap: clamp(0.75rem, 3vw, 2.5rem);
 }
@@ -42,6 +43,20 @@ body {
   background: var(--green);
 }
 
+.editor-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 1fr);
+  column-gap: clamp(0.75rem, 3vw, 1.75rem);
+  width: 100%;
+  margin: 0 auto;
+}
+
+.editor-main { min-width: 0; }
+
+.editor-main h1 {
+  margin-bottom: 0.5rem;
+}
+
 .pixel-grid {
   display: grid;
   grid-template-columns: repeat(16, minmax(0, 1fr));
@@ -66,6 +81,82 @@ h1 {
   font-size: clamp(1.4rem, 6vw, 2rem);
   font-weight: 400;
   line-height: 1.25;
+}
+
+.editor-tools {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(1rem, 6vw, 2.875rem);
+  padding-top: clamp(4.5rem, 9vw, 7rem);
+}
+
+.tool-button,
+.color-button,
+.hex-input {
+  border: 0;
+  background: var(--slate);
+  color: #fff;
+  font: inherit;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.tool-button,
+.color-button {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 0.92;
+  padding: 0.25rem;
+  font-size: clamp(0.65rem, 2.5vw, 1.5rem);
+  cursor: pointer;
+}
+
+.tool-button { width: min(100%, 6rem); }
+
+.tool-button:hover,
+.color-button:hover { filter: brightness(1.08); }
+
+.tool-button:focus-visible,
+.color-button:focus-within,
+.hex-input:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+
+.color-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2.85fr);
+  align-items: center;
+  gap: clamp(0.75rem, 3vw, 2rem);
+  width: 83%;
+  margin: 0.6rem auto 0;
+}
+
+.color-button {
+  position: relative;
+  width: min(100%, 6rem);
+  justify-self: center;
+}
+
+.color-button input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.color-button span { pointer-events: none; }
+
+.hex-input {
+  width: 100%;
+  min-width: 0;
+  height: 2.875rem;
+  padding: 0.25rem;
+  font-size: clamp(0.9rem, 3vw, 1.5rem);
 }
 
 .tile {
@@ -137,7 +228,7 @@ h1 {
     padding-top: 4rem;
   }
 
-  .pixel-grid { width: min(100%, 32rem, calc(100vh - 15rem)); }
+  .pixel-grid { width: min(100%, 32rem, calc(100vh - 24rem)); }
 }
 
 /* ---------- TV / grote schermen ---------- */
