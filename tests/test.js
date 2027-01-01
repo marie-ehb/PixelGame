@@ -136,6 +136,100 @@
     assert(threw, "Een onbekende toolnaam moet een fout geven.");
   });
 
+  test("Endless runner toont een lege rasterweergave", () => {
+    pixelGrid.querySelectorAll(".pixel").forEach((pixel) => {
+      pixel.classList.add("pixel--black");
+    });
+
+    document.getElementById("endless-runner-button").click();
+
+    assert(
+      document.getElementById("editor-title").textContent === "ENDLESS RUNNER",
+      "Het scherm moet de titel ENDLESS RUNNER tonen."
+    );
+    assert(
+      document.getElementById("speelveld").classList.contains("runner-mode"),
+      "Het speelveld moet de runner-modus krijgen."
+    );
+    assert(
+      Array.from(pixelGrid.querySelectorAll(".pixel")).every(
+        (pixel) => !pixel.classList.contains("pixel--black")
+      ),
+      "Het raster moet wit en dus leeg zijn."
+    );
+    const runnerModeGrid = getComputedStyle(pixelGrid);
+    assert(
+      runnerModeGrid.borderTopWidth === "0px",
+      "Het raster moet in de runner-modus geen buitenrand hebben."
+    );
+    assert(
+      getComputedStyle(pixelGrid.querySelector(".pixel")).borderTopWidth === "0px",
+      "De pixels moeten in de runner-modus geen roosterlijnen hebben."
+    );
+    assert(
+      document.querySelectorAll(".runner-bar").length === 2,
+      "Het runner-scherm moet twee zwarte balken bevatten."
+    );
+    assert(
+      getComputedStyle(document.querySelector(".runner-bar--left")).display === "block",
+      "De linkerbalk moet zichtbaar zijn."
+    );
+    assert(
+      getComputedStyle(document.querySelector(".runner-bar--right")).display === "block",
+      "De rechterbalk moet zichtbaar zijn."
+    );
+    const blueObstacles = document.querySelectorAll(".runner-obstacle");
+    assert(
+      blueObstacles.length === 2,
+      "Het runner-scherm moet twee blauwe obstakels bevatten."
+    );
+    assert(
+      Array.from(blueObstacles).every(
+        (obstacle) => getComputedStyle(obstacle).display === "block"
+      ),
+      "Beide blauwe obstakels moeten zichtbaar zijn."
+    );
+    assert(
+      getComputedStyle(blueObstacles[0]).backgroundColor === "rgb(138, 169, 232)",
+      "De obstakels moeten blauw zijn."
+    );
+    const gridRect = pixelGrid.getBoundingClientRect();
+    const leftObstacleRect = blueObstacles[0].getBoundingClientRect();
+    const rightObstacleRect = blueObstacles[1].getBoundingClientRect();
+    assert(
+      Math.abs(leftObstacleRect.left - gridRect.left) < 1 &&
+        Math.abs(rightObstacleRect.right - gridRect.right) < 1,
+      "De blauwe obstakels moeten tegen de linker- en rechterbinnenrand staan."
+    );
+    assert(
+      document.querySelector(".runner-bar--left").classList.contains("runner-bar--left"),
+      "De linkerbalk moet aan de linkerkant buiten het witte vlak staan."
+    );
+    assert(
+      document.querySelector(".runner-bar--right").classList.contains("runner-bar--right"),
+      "De rechterbalk moet aan de rechterkant buiten het witte vlak staan."
+    );
+    assert(
+      parseFloat(getComputedStyle(document.querySelector(".runner-bar--left")).height) > 0,
+      "De zwarte balken moeten over de volledige hoogte lopen."
+    );
+    const runnerPlayer = document.querySelector(".runner-player");
+    assert(
+      getComputedStyle(runnerPlayer).display === "block",
+      "Het rode vierkant moet zichtbaar zijn in de runner-modus."
+    );
+    assert(
+      getComputedStyle(runnerPlayer).backgroundColor === "rgb(232, 94, 97)",
+      "Het vierkant moet rood zijn."
+    );
+
+    document.getElementById("background-button").click();
+    assert(
+      getComputedStyle(runnerPlayer).display === "none",
+      "Het rode vierkant moet verborgen zijn buiten de runner-modus."
+    );
+  });
+
   function run() {
     let failures = 0;
 

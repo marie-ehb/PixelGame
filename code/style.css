@@ -65,6 +65,7 @@ body {
   aspect-ratio: 1;
   margin: 1.5rem auto 0;
   border: 1px solid #000;
+  position: relative;
 }
 
 .pixel {
@@ -89,6 +90,83 @@ h1 {
   flex-direction: column;
   align-items: center;
   gap: clamp(0.75rem, 4vw, 2rem);
+}
+
+.canvas.runner-mode .editor-layout {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.canvas.runner-mode .editor-tools {
+  display: none;
+}
+
+.canvas.runner-mode .pixel-grid {
+  border: 0;
+}
+
+.canvas.runner-mode .pixel {
+  border: 0;
+}
+
+.runner-bar {
+  display: none;
+  position: absolute;
+  z-index: 1;
+  bottom: 0;
+  background: #000;
+}
+
+.canvas.runner-mode .runner-bar {
+  display: block;
+  width: 12.5%;
+  height: 100%;
+}
+
+.canvas.runner-mode .runner-bar--left {
+  left: -12.5%;
+}
+
+.canvas.runner-mode .runner-bar--right {
+  left: auto;
+  right: -12.5%;
+}
+
+.runner-obstacle {
+  display: none;
+  position: absolute;
+  z-index: 1;
+  width: 4.2%;
+  height: 58%;
+  background: #8aa9e8;
+}
+
+.canvas.runner-mode .runner-obstacle {
+  display: block;
+}
+
+.canvas.runner-mode .runner-obstacle--left {
+  top: 5.7%;
+  left: 0;
+}
+
+.canvas.runner-mode .runner-obstacle--right {
+  top: 39.1%;
+  right: 0;
+}
+
+.runner-player {
+  display: none;
+  position: absolute;
+  z-index: 2;
+  top: 44.4%;
+  left: 35.8%;
+  width: 16.9%;
+  aspect-ratio: 1;
+  background: #e85e61;
+}
+
+.canvas.runner-mode .runner-player {
+  display: block;
 }
 
 .tool-button {
