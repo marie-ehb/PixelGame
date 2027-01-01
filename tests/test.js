@@ -1,4 +1,9 @@
 (() => {
+  if (typeof document === "undefined" || typeof window === "undefined") {
+    console.log("Deze tests moeten in de browser worden uitgevoerd via code/index.html.");
+    return;
+  }
+
   const tests = [];
   const pencilButton = document.querySelector('[data-tool="pencil"]');
   const eraseButton = document.querySelector('[data-tool="erase"]');
@@ -24,7 +29,8 @@
   }
 
   function dispatchPointer(target, type, button = 0) {
-    const event = new MouseEvent(type, {
+    const EventConstructor = typeof PointerEvent === "function" ? PointerEvent : MouseEvent;
+    const event = new EventConstructor(type, {
       bubbles: true,
       cancelable: true,
       button
