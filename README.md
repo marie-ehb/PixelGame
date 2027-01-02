@@ -13,7 +13,7 @@ Een portfolioproject om vaardigheid in AI te laten zien.
 De gebruiker krijgt live feedback op de afbeeldingen die hij/zij maakt. 
 
 # online versie
-[PixelGame](marie-ehb.github.io/PixelGame/code/)
+[PixelGame](/code/index.html)
 
 # Browsercompatibiliteit
 De app is bedoeld voor moderne versies van Chrome, Firefox, Safari en Edge.
