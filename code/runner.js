@@ -3,26 +3,32 @@ const EndlessRunner = (() => {
   const player = document.getElementById("runner-player");
   const movementSpeed = 240;
   const pressedDirections = new Set();
-  let lastDirectionKey = null;
-  let movementDirection = 0;
+  const directionKeys = new Set(["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"]);
+  let movementX = 0;
+  let movementY = 0;
   let playerX = gameScreen.clientWidth * 0.358;
+  let playerY = gameScreen.clientHeight * 0.444;
   let previousFrameTime = null;
   let animationFrame = null;
 
   function writePlayerPosition() {
     player.style.left = `${playerX}px`;
+    player.style.top = `${playerY}px`;
   }
 
   function updateMovement(deltaMs) {
-    if (movementDirection === 0 || deltaMs <= 0) return;
+    if ((movementX === 0 && movementY === 0) || deltaMs <= 0) return;
 
     const maxX = Math.max(0, gameScreen.clientWidth - player.offsetWidth);
-    playerX = Math.min(maxX, Math.max(0, playerX + movementDirection * movementSpeed * deltaMs / 1000));
+    const maxY = Math.max(0, gameScreen.clientHeight - player.offsetHeight);
+    const distance = movementSpeed * deltaMs / 1000 / Math.hypot(movementX, movementY);
+    playerX = Math.min(maxX, Math.max(0, playerX + movementX * distance));
+    playerY = Math.min(maxY, Math.max(0, playerY + movementY * distance));
     writePlayerPosition();
   }
 
   function animate(time) {
-    if (movementDirection === 0) {
+    if (movementX === 0 && movementY === 0) {
       animationFrame = null;
       previousFrameTime = null;
       return;
@@ -33,16 +39,20 @@ const EndlessRunner = (() => {
     animationFrame = window.requestAnimationFrame(animate);
   }
 
-  function updateDirection() {
-    if (lastDirectionKey && pressedDirections.has(lastDirectionKey)) {
-      movementDirection = lastDirectionKey === "ArrowLeft" ? -1 : 1;
-    } else if (pressedDirections.size > 0) {
-      movementDirection = pressedDirections.has("ArrowLeft") ? -1 : 1;
-    } else {
-      movementDirection = 0;
-    }
+  function getAxisDirection(negativeKey, positiveKey) {
+    let direction = 0;
+    pressedDirections.forEach((key) => {
+      if (key === negativeKey) direction = -1;
+      if (key === positiveKey) direction = 1;
+    });
+    return direction;
+  }
 
-    if (movementDirection === 0) {
+  function updateDirection() {
+    movementX = getAxisDirection("ArrowLeft", "ArrowRight");
+    movementY = getAxisDirection("ArrowUp", "ArrowDown");
+
+    if (movementX === 0 && movementY === 0) {
       if (animationFrame !== null) window.cancelAnimationFrame(animationFrame);
       animationFrame = null;
       previousFrameTime = null;
@@ -54,8 +64,8 @@ const EndlessRunner = (() => {
 
   function stopMovement() {
     pressedDirections.clear();
-    lastDirectionKey = null;
-    movementDirection = 0;
+    movementX = 0;
+    movementY = 0;
     if (animationFrame !== null) window.cancelAnimationFrame(animationFrame);
     animationFrame = null;
     previousFrameTime = null;
@@ -63,6 +73,7 @@ const EndlessRunner = (() => {
 
   function resetPlayerPosition() {
     playerX = gameScreen.clientWidth * 0.358;
+    playerY = gameScreen.clientHeight * 0.444;
     writePlayerPosition();
   }
 
@@ -92,21 +103,17 @@ const EndlessRunner = (() => {
 
   document.addEventListener("keydown", (event) => {
     const key = event.code || event.key;
-    if ((key !== "ArrowLeft" && key !== "ArrowRight") || isControl(event.target)) return;
+    if (!directionKeys.has(key) || isControl(event.target)) return;
     event.preventDefault();
     if (event.repeat) return;
     pressedDirections.add(key);
-    lastDirectionKey = key;
     updateDirection();
   });
 
   document.addEventListener("keyup", (event) => {
     const key = event.code || event.key;
-    if (key !== "ArrowLeft" && key !== "ArrowRight") return;
+    if (!directionKeys.has(key)) return;
     pressedDirections.delete(key);
-    if (lastDirectionKey === key) {
-      lastDirectionKey = Array.from(pressedDirections).pop() || null;
-    }
     updateDirection();
   });
 
@@ -118,7 +125,9 @@ const EndlessRunner = (() => {
 
   window.addEventListener("resize", () => {
     const maxX = Math.max(0, gameScreen.clientWidth - player.offsetWidth);
+    const maxY = Math.max(0, gameScreen.clientHeight - player.offsetHeight);
     playerX = Math.min(maxX, Math.max(0, playerX));
+    playerY = Math.min(maxY, Math.max(0, playerY));
     writePlayerPosition();
   });
 
@@ -126,7 +135,8 @@ const EndlessRunner = (() => {
 
   return {
     getPlayerPosition: () => playerX,
-    isMoving: () => movementDirection !== 0,
+    getPlayerVerticalPosition: () => playerY,
+    isMoving: () => movementX !== 0 || movementY !== 0,
     resetPlayerPosition,
     stopMovement,
     updateMovement

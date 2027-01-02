@@ -27,8 +27,8 @@ De gebruiker krijgt live feedback op de afbeeldingen die hij/zij maakt.
 - De dimensies van de personage en achtergrond staan vast. 
 - De volgende regels gaan over het spel
 - Het scherm blijft altijd op dezelfde plaats
-- De speler heeft altijd dezelfde verticale positie
-- De speler wordt gecontroleerd door de gebruiker, de linkse pijl is links, de rechtse pijl is rechts 
+- De speler blijft binnen de grenzen van het scherm
+- De speler wordt gecontroleerd door de gebruiker met de vier pijltjestoetsen
 
 ## Wat er niet in komt
 - Geen aanpassing van code door de gebruiker

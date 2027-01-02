@@ -150,12 +150,34 @@
     );
   });
 
-  test("De pijltjestoetsen bewegen het personage horizontaal binnen het scherm", () => {
+  test("Alle pijltjestoetsen bewegen het personage binnen het scherm", () => {
     const gameScreen = document.getElementById("game-screen");
     const player = document.getElementById("runner-player");
     const stageWidth = gameScreen.clientWidth;
+    const stageHeight = gameScreen.clientHeight;
     const maxX = stageWidth - player.offsetWidth;
+    const maxY = stageHeight - player.offsetHeight;
     const initialPosition = EndlessRunner.getPlayerPosition();
+    const initialVerticalPosition = EndlessRunner.getPlayerVerticalPosition();
+
+    function pressArrow(key) {
+      const event = new KeyboardEvent("keydown", {
+        bubbles: true,
+        cancelable: true,
+        key
+      });
+      gameScreen.dispatchEvent(event);
+      assert(event.defaultPrevented, "Pijltoetsen mogen de pagina niet laten scrollen.");
+    }
+
+    function releaseArrow(key) {
+      document.dispatchEvent(new KeyboardEvent("keyup", {
+        bubbles: true,
+        code: key,
+        key
+      }));
+    }
+
     const rightKeydown = new KeyboardEvent("keydown", {
       bubbles: true,
       cancelable: true,
@@ -170,34 +192,55 @@
       rightPosition > initialPosition,
       "De rechterpijl moet de speler naar rechts bewegen."
     );
-    gameScreen.dispatchEvent(new KeyboardEvent("keydown", {
-      bubbles: true,
-      cancelable: true,
-      code: "ArrowLeft",
-      key: "ArrowLeft"
-    }));
+    releaseArrow("ArrowRight");
+    pressArrow("ArrowLeft");
     EndlessRunner.updateMovement(500);
     assert(
       EndlessRunner.getPlayerPosition() < rightPosition,
       "De linkerpijl moet de speler naar links bewegen."
     );
-    document.dispatchEvent(new KeyboardEvent("keyup", { bubbles: true, code: "ArrowLeft", key: "ArrowLeft" }));
+    releaseArrow("ArrowLeft");
+    pressArrow("ArrowUp");
     EndlessRunner.updateMovement(500);
     assert(
-      EndlessRunner.getPlayerPosition() > rightPosition - 120,
-      "De speler moet naar rechts blijven bewegen als de ingedrukte rechterpijl overblijft."
+      EndlessRunner.getPlayerVerticalPosition() < initialVerticalPosition,
+      "De pijl omhoog moet de speler omhoog bewegen."
     );
-    document.dispatchEvent(new KeyboardEvent("keyup", { bubbles: true, code: "ArrowRight", key: "ArrowRight" }));
+    const upperPosition = EndlessRunner.getPlayerVerticalPosition();
+    releaseArrow("ArrowUp");
+    pressArrow("ArrowDown");
+    EndlessRunner.updateMovement(500);
+    assert(
+      EndlessRunner.getPlayerVerticalPosition() > upperPosition,
+      "De pijl omlaag moet de speler omlaag bewegen."
+    );
+    releaseArrow("ArrowDown");
+
+    pressArrow("ArrowUp");
+    EndlessRunner.updateMovement(10000);
+    assert(EndlessRunner.getPlayerVerticalPosition() === 0, "De speler mag niet boven het speelveld uitkomen.");
+    releaseArrow("ArrowUp");
+    pressArrow("ArrowDown");
+    EndlessRunner.updateMovement(10000);
     const stoppedPosition = EndlessRunner.getPlayerPosition();
+    assert(
+      EndlessRunner.getPlayerVerticalPosition() === maxY,
+      "De speler mag niet onder het speelveld uitkomen."
+    );
+    releaseArrow("ArrowDown");
     EndlessRunner.updateMovement(1000);
     assert(
       !EndlessRunner.isMoving() && EndlessRunner.getPlayerPosition() === stoppedPosition,
       "Loslaten van de pijltjestoets moet de speler stoppen."
     );
     assert(stoppedPosition >= 0 && stoppedPosition <= maxX, "De speler moet binnen het scherm blijven.");
+    assert(
+      document.querySelector(".game-instructions").textContent.includes("alle richtingen"),
+      "De scene moet alle richtingen als bediening uitleggen."
+    );
   });
 
-  test("De scene toont geen obstakels, zwarte balken of rood vierkant en houdt de speler op vaste hoogte", () => {
+  test("De scene toont geen obstakels, zwarte balken of rood vierkant", () => {
     const gameScreen = document.getElementById("game-screen");
     const gameRect = gameScreen.getBoundingClientRect();
     assert(
@@ -213,21 +256,10 @@
       document.querySelectorAll(".runner-bar").length === 0,
       "Er mogen geen zwarte balken naast het speelveld staan."
     );
-    assert(
-      Math.abs(
-        document.getElementById("runner-player").getBoundingClientRect().top -
-          (gameRect.top + gameRect.height * 0.444)
-      ) < 1,
-      "De verticale positie van de speler moet vast blijven."
-    );
     document.getElementById("background-button").click();
     assert(
       document.getElementById("game-screen").getBoundingClientRect().top === gameRect.top,
       "Het speelveld mag niet verschuiven bij het wisselen van editor."
-    );
-    assert(
-      document.querySelector(".game-instructions").textContent.includes("linker- en rechterpijl"),
-      "De scene moet de pijltjestoetsen als bediening uitleggen."
     );
   });
 

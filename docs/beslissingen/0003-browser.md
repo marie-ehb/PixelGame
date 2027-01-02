@@ -1,4 +1,4 @@
-# 2. Alle code draait in de browser
+# 3. Alle code draait in de browser
 
 - **Beslissing:** alle code draait in de browser.
 - **Waarom:** er wordt geen gebruik gemaakt van externe servers.
