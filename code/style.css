@@ -4,6 +4,7 @@
   --green: #caf7d0;
   --slate: #697b88;
   --text: #000;
+  --gap: 2.5rem;
   --gap: clamp(0.75rem, 3vw, 2.5rem);
 }
 
@@ -35,6 +36,8 @@ body {
 
 .game-screen {
   position: relative;
+  width: 100%;
+  max-width: 32rem;
   width: min(100%, 32rem);
   aspect-ratio: 1;
   margin: 1.5rem auto 0;
@@ -73,6 +76,7 @@ body {
 }
 
 h1 {
+  font-size: 2rem;
   font-size: clamp(1.4rem, 5vw, 2rem);
   font-weight: 400;
   line-height: 1.25;
@@ -113,6 +117,8 @@ h1 {
 .tile {
   display: grid;
   place-items: center;
+  min-width: 40%;
+  max-width: 9rem;
   min-width: min(40%, 9rem);
   min-height: 3rem;
   padding: 0.5rem 1rem;
@@ -132,6 +138,7 @@ h1 {
 .editor-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 4.5rem;
+  gap: 1rem;
   gap: clamp(0.5rem, 2vw, 1rem);
   align-items: center;
   width: 100%;
@@ -158,6 +165,8 @@ h1 {
 .pixel-grid {
   display: grid;
   grid-template-columns: repeat(16, minmax(0, 1fr));
+  width: 100%;
+  max-width: 32rem;
   width: min(100%, 32rem);
   aspect-ratio: 1;
   margin: 0 auto;
@@ -179,6 +188,7 @@ h1 {
   display: flex;
   flex-direction: column;
   align-items: center;
+  gap: 1rem;
   gap: clamp(0.5rem, 2vw, 1rem);
 }
 
@@ -192,6 +202,7 @@ h1 {
   background: var(--blue);
   color: #fff;
   font: inherit;
+  font-size: 0.9rem;
   font-size: clamp(0.65rem, 2vw, 0.9rem);
   text-align: center;
   text-transform: uppercase;
@@ -228,16 +239,61 @@ h1 {
 
   .canvas,
   .editor-panel {
+    padding: 2rem;
     padding: clamp(1rem, 2vw, 2rem);
   }
 
-  .game-screen { width: min(100%, 32rem, calc(100vh - 15rem)); }
+  .game-screen { width: 100%; max-width: 32rem; width: min(100%, 32rem, calc(100vh - 15rem)); }
   .editor-layout { max-width: 38rem; grid-template-columns: minmax(0, 1fr) 5rem; }
-  h1 { font-size: clamp(1.75rem, 3vw, 2.5rem); }
+  h1 { font-size: 2.5rem; font-size: clamp(1.75rem, 3vw, 2.5rem); }
 }
 
 @media (min-width: 1400px) {
   .layout { padding: 3rem; }
-  .game-screen { width: min(100%, 38rem, calc(100vh - 16rem)); }
+  .game-screen { width: 100%; max-width: 38rem; width: min(100%, 38rem, calc(100vh - 16rem)); }
   .editor-layout { grid-template-columns: minmax(0, 1fr) 6rem; }
+}
+
+@supports not (aspect-ratio: 1 / 1) {
+  .game-screen {
+    box-sizing: content-box;
+    height: 0;
+    padding-bottom: 100%;
+  }
+}
+
+@supports not (display: grid) {
+  .pixel-grid {
+    display: flex;
+    flex-wrap: wrap;
+    align-content: flex-start;
+  }
+
+  .pixel {
+    box-sizing: content-box;
+    flex: 0 0 6.25%;
+    width: 6.25%;
+    height: 0;
+    padding: 0 0 6.25%;
+    border: 0;
+    box-shadow: inset 0 0 0 1px #d5d5d5;
+  }
+}
+
+@supports not (aspect-ratio: 1 / 1) {
+  .pixel-grid {
+    display: flex;
+    flex-wrap: wrap;
+    align-content: flex-start;
+  }
+
+  .pixel {
+    box-sizing: content-box;
+    flex: 0 0 6.25%;
+    width: 6.25%;
+    height: 0;
+    padding: 0 0 6.25%;
+    border: 0;
+    box-shadow: inset 0 0 0 1px #d5d5d5;
+  }
 }

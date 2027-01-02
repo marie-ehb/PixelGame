@@ -67,27 +67,44 @@ const EndlessRunner = (() => {
   }
 
   function isControl(target) {
-    return target instanceof Element &&
-      target.closest("button, input, select, textarea, [contenteditable='true']");
+    while (target && target !== document) {
+      if (
+        target.matches &&
+        target.matches("button, input, select, textarea, [contenteditable='true']")
+      ) {
+        return true;
+      }
+      target = target.parentNode;
+    }
+    return false;
   }
 
-  gameScreen.addEventListener("pointerdown", () => {
-    gameScreen.focus({ preventScroll: true });
-  });
+  function focusGameScreen() {
+    gameScreen.focus();
+  }
+
+  if (typeof window.PointerEvent === "function") {
+    gameScreen.addEventListener("pointerdown", focusGameScreen);
+  } else {
+    gameScreen.addEventListener("mousedown", focusGameScreen);
+    gameScreen.addEventListener("touchstart", focusGameScreen, false);
+  }
 
   document.addEventListener("keydown", (event) => {
-    if ((event.code !== "ArrowLeft" && event.code !== "ArrowRight") || isControl(event.target)) return;
+    const key = event.code || event.key;
+    if ((key !== "ArrowLeft" && key !== "ArrowRight") || isControl(event.target)) return;
     event.preventDefault();
     if (event.repeat) return;
-    pressedDirections.add(event.code);
-    lastDirectionKey = event.code;
+    pressedDirections.add(key);
+    lastDirectionKey = key;
     updateDirection();
   });
 
   document.addEventListener("keyup", (event) => {
-    if (event.code !== "ArrowLeft" && event.code !== "ArrowRight") return;
-    pressedDirections.delete(event.code);
-    if (lastDirectionKey === event.code) {
+    const key = event.code || event.key;
+    if (key !== "ArrowLeft" && key !== "ArrowRight") return;
+    pressedDirections.delete(key);
+    if (lastDirectionKey === key) {
       lastDirectionKey = Array.from(pressedDirections).pop() || null;
     }
     updateDirection();

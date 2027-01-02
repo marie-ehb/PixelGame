@@ -16,6 +16,10 @@
     if (!condition) throw new Error(message);
   }
 
+  function flattenPixels(pixels) {
+    return Array.prototype.concat.apply([], pixels);
+  }
+
   function dispatchPointer(target, type, button) {
     const EventConstructor = typeof PointerEvent === "function" ? PointerEvent : MouseEvent;
     const event = new EventConstructor(type, {
@@ -44,8 +48,8 @@
       "De achtergrond en het personage moeten allebei als raster van 16 bij 16 worden getoond."
     );
     assert(
-      PixelEditor.getPixels("character").flat().some(Boolean) &&
-        PixelEditor.getPixels("background").flat().every(Boolean),
+      flattenPixels(PixelEditor.getPixels("character")).some(Boolean) &&
+        flattenPixels(PixelEditor.getPixels("background")).every(Boolean),
       "Beide previews moeten met een standaardontwerp beginnen."
     );
   });
@@ -54,6 +58,37 @@
     const pixel = drawFirstPixel("#123abc");
     assert(pixel.dataset.color === "#123abc", "Brush moet de gekozen kleur opslaan.");
     assert(pixel.style.backgroundColor === "rgb(18, 58, 188)", "De pixel moet de gekozen kleur tonen.");
+  });
+
+  test("De editor gebruikt muisgebeurtenissen zonder Pointer Events", () => {
+    const pointerDescriptor = Object.getOwnPropertyDescriptor(window, "PointerEvent");
+    const fallbackGrid = document.createElement("div");
+    const fallbackPixel = document.createElement("button");
+    fallbackPixel.className = "pixel";
+    fallbackPixel.dataset.label = "Fallbackpixel";
+    fallbackGrid.appendChild(fallbackPixel);
+    document.body.appendChild(fallbackGrid);
+
+    try {
+      delete window.PointerEvent;
+      PixelTools.setupDrawing(fallbackGrid, colorPicker, () => {});
+      colorPicker.value = "#2468ac";
+      fallbackPixel.dispatchEvent(new MouseEvent("mousedown", {
+        bubbles: true,
+        cancelable: true,
+        button: 0
+      }));
+      window.dispatchEvent(new MouseEvent("mouseup"));
+      assert(
+        fallbackPixel.dataset.color === "#2468ac",
+        "Muisinvoer moet de pixel kunnen wijzigen zonder Pointer Events."
+      );
+    } finally {
+      if (pointerDescriptor) {
+        Object.defineProperty(window, "PointerEvent", pointerDescriptor);
+      }
+      fallbackGrid.parentNode.removeChild(fallbackGrid);
+    }
   });
 
   test("Eraser maakt een pixel transparant", () => {
@@ -110,7 +145,7 @@
       "Delete moet de standaardafbeelding van het personage herstellen."
     );
     assert(
-      PixelEditor.getPixels("background").flat().every(Boolean),
+      flattenPixels(PixelEditor.getPixels("background")).every(Boolean),
       "Delete van het personage mag de achtergrond niet wissen."
     );
   });
@@ -124,7 +159,6 @@
     const rightKeydown = new KeyboardEvent("keydown", {
       bubbles: true,
       cancelable: true,
-      code: "ArrowRight",
       key: "ArrowRight"
     });
     gameScreen.dispatchEvent(rightKeydown);

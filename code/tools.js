@@ -38,31 +38,78 @@ const PixelTools = (() => {
   }
 
   function setupDrawing(pixelGrid, colorPicker, onChange) {
+    function findPixel(target) {
+      while (target && target !== pixelGrid) {
+        if (target.matches && target.matches(".pixel")) return target;
+        target = target.parentNode;
+      }
+      return null;
+    }
+
     function paintTarget(target) {
-      if (!target.matches(".pixel")) return;
+      const pixel = findPixel(target);
+      if (!pixel) return;
       const color = activeTool === "eraser" ? null : colorPicker.value.toLowerCase();
-      if ((target.dataset.color || null) === color) return;
-      paintPixel(target, color);
+      if ((pixel.dataset.color || null) === color) return;
+      paintPixel(pixel, color);
       onChange();
     }
 
-    pixelGrid.addEventListener("pointerdown", (event) => {
-      if (event.button !== 0 || !event.target.matches(".pixel")) return;
-      event.preventDefault();
-      isDrawing = true;
-      paintTarget(event.target);
-    });
+    if (typeof window.PointerEvent === "function") {
+      pixelGrid.addEventListener("pointerdown", (event) => {
+        if (event.button !== 0 || !findPixel(event.target)) return;
+        event.preventDefault();
+        isDrawing = true;
+        paintTarget(event.target);
+      });
 
-    pixelGrid.addEventListener("pointerover", (event) => {
-      if (isDrawing) paintTarget(event.target);
-    });
+      pixelGrid.addEventListener("pointerover", (event) => {
+        if (isDrawing) paintTarget(event.target);
+      });
 
-    pixelGrid.addEventListener("pointermove", (event) => {
-      if (isDrawing) paintTarget(event.target);
-    });
+      pixelGrid.addEventListener("pointermove", (event) => {
+        if (isDrawing) paintTarget(event.target);
+      });
 
-    window.addEventListener("pointerup", () => { isDrawing = false; });
-    window.addEventListener("pointercancel", () => { isDrawing = false; });
+      window.addEventListener("pointerup", () => { isDrawing = false; });
+      window.addEventListener("pointercancel", () => { isDrawing = false; });
+    } else {
+      pixelGrid.addEventListener("mousedown", (event) => {
+        if (event.button !== 0 || !findPixel(event.target)) return;
+        event.preventDefault();
+        isDrawing = true;
+        paintTarget(event.target);
+      });
+
+      pixelGrid.addEventListener("mouseover", (event) => {
+        if (isDrawing) paintTarget(event.target);
+      });
+
+      pixelGrid.addEventListener("mousemove", (event) => {
+        if (isDrawing) paintTarget(event.target);
+      });
+
+      pixelGrid.addEventListener("touchstart", (event) => {
+        const touch = event.changedTouches[0];
+        if (!touch) return;
+        const pixel = findPixel(document.elementFromPoint(touch.clientX, touch.clientY));
+        if (!pixel) return;
+        event.preventDefault();
+        isDrawing = true;
+        paintTarget(pixel);
+      }, false);
+
+      pixelGrid.addEventListener("touchmove", (event) => {
+        if (!isDrawing) return;
+        event.preventDefault();
+        const touch = event.changedTouches[0];
+        if (touch) paintTarget(document.elementFromPoint(touch.clientX, touch.clientY));
+      }, false);
+
+      window.addEventListener("mouseup", () => { isDrawing = false; });
+      window.addEventListener("touchend", () => { isDrawing = false; });
+      window.addEventListener("touchcancel", () => { isDrawing = false; });
+    }
 
     pixelGrid.addEventListener("click", (event) => {
       if (event.detail === 0) paintTarget(event.target);

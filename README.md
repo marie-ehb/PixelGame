@@ -15,3 +15,9 @@ De gebruiker krijgt live feedback op de afbeeldingen die hij/zij maakt.
 # online versie
 [PixelGame](marie-ehb.github.io/PixelGame/code/)
 
+# browsercompatibiliteit
+De app is bedoeld voor moderne versies van Chrome, Firefox, Safari en Edge.
+De editor valt terug op muis- en touchgebeurtenissen als Pointer Events ontbreken,
+en de lay-out bevat terugvalstijlen voor browsers zonder CSS Grid of `aspect-ratio`.
+Ondersteuning voor iedere historische browser is niet gegarandeerd.
+

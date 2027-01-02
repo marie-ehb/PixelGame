@@ -93,7 +93,8 @@ const PixelEditor = (() => {
         fragment.appendChild(pixel);
       });
     });
-    container.replaceChildren(fragment);
+    while (container.firstChild) container.removeChild(container.firstChild);
+    container.appendChild(fragment);
   }
 
   const defaults = {
@@ -115,8 +116,12 @@ const PixelEditor = (() => {
 
   function loadAsset(name) {
     const pixels = pixelGrid.querySelectorAll(".pixel");
-    assets[name].flat().forEach((color, index) => {
-      PixelTools.paintPixel(pixels[index], color);
+    let index = 0;
+    assets[name].forEach((row) => {
+      row.forEach((color) => {
+        PixelTools.paintPixel(pixels[index], color);
+        index++;
+      });
     });
   }
 
