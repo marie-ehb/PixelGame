@@ -78,19 +78,6 @@ h1 {
   line-height: 1.25;
 }
 
-.runner-bar {
-  display: block;
-  position: absolute;
-  z-index: 1;
-  bottom: 0;
-  width: 12.5%;
-  height: 100%;
-  background: #000;
-}
-
-.runner-bar--left { left: -12.5%; }
-.runner-bar--right { right: -12.5%; }
-
 .runner-viewport {
   position: absolute;
   inset: 0;

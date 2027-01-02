@@ -163,7 +163,7 @@
     assert(stoppedPosition >= 0 && stoppedPosition <= maxX, "De speler moet binnen het scherm blijven.");
   });
 
-  test("De scene toont geen blauwe obstakels of rood vierkant en houdt de speler op vaste hoogte", () => {
+  test("De scene toont geen obstakels, zwarte balken of rood vierkant en houdt de speler op vaste hoogte", () => {
     const gameScreen = document.getElementById("game-screen");
     const gameRect = gameScreen.getBoundingClientRect();
     assert(
@@ -176,8 +176,8 @@
       "Het personage moet zonder rode vierkante achtergrond worden getoond."
     );
     assert(
-      document.querySelector(".runner-bar--left").getBoundingClientRect().right <= gameRect.left,
-      "De zwarte zijbalken moeten buiten het speelveld zichtbaar blijven."
+      document.querySelectorAll(".runner-bar").length === 0,
+      "Er mogen geen zwarte balken naast het speelveld staan."
     );
     assert(
       Math.abs(
