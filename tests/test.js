@@ -64,6 +64,26 @@
     assert(!pixel.dataset.color, "Eraser moet de pixelkleur verwijderen.");
   });
 
+  test("De gereedschapsknoppen tonen iconen met toegankelijke namen", () => {
+    const buttons = [
+      document.querySelector('[data-tool="brush"]'),
+      document.querySelector('[data-tool="eraser"]'),
+      document.getElementById("delete-grid")
+    ];
+    assert(
+      buttons.every((button) =>
+        button.querySelector("svg[aria-hidden='true']") &&
+        button.getAttribute("aria-label") &&
+        button.textContent.trim() === ""
+      ),
+      "Elke gereedschapsknop moet een icoon en toegankelijke naam hebben, zonder zichtbare tekst."
+    );
+    assert(
+      buttons.every((button) => getComputedStyle(button).backgroundColor === "rgb(163, 174, 236)"),
+      "Alle gereedschapsknoppen moeten de kleur #a3aeec hebben."
+    );
+  });
+
   test("De twee editors bewaren hun eigen pixelafbeelding", () => {
     const characterColor = "#123abc";
     drawFirstPixel(characterColor);

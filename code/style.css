@@ -1,6 +1,6 @@
 :root {
   --navy: #172334;
-  --blue: #a3aeec;
+  --blue: #6d7fe8;
   --green: #caf7d0;
   --slate: #697b88;
   --text: #000;
@@ -136,7 +136,7 @@ h1 {
   cursor: pointer;
 }
 
-.tile--blue { background: var(--blue); }
+.tile--blue { background: #a3aeec; }
 .tile--green { background: var(--green); }
 .tile[aria-selected="true"] { outline: 3px solid var(--slate); outline-offset: -5px; }
 .tile:hover { filter: brightness(1.08); }
@@ -202,13 +202,24 @@ h1 {
   min-height: 3.25rem;
   padding: 0.35rem;
   border: 0;
-  background: var(--slate);
+  background: var(--blue);
   color: #fff;
   font: inherit;
   font-size: clamp(0.65rem, 2vw, 0.9rem);
   text-align: center;
   text-transform: uppercase;
   cursor: pointer;
+}
+
+.tool-button svg {
+  display: block;
+  width: 1.65rem;
+  height: 1.65rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
 }
 
 .tool-button:hover { filter: brightness(1.08); }

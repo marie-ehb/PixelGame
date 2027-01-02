@@ -36,12 +36,25 @@
           <div class="pixel-grid" id="pixel-grid" role="grid" aria-label="Pixelrooster van 16 bij 16"></div>
         </div>
         <div class="editor-tools" aria-label="Tekengereedschap">
-          <button class="tool-button tool-button--active" type="button" data-tool="brush" aria-pressed="true">Brush</button>
-          <button class="tool-button" type="button" data-tool="eraser" aria-pressed="false">Eraser</button>
-          <button class="tool-button" id="delete-grid" type="button">Delete</button>
+          <button class="tool-button tool-button--active" type="button" data-tool="brush" aria-label="Penseel" title="Penseel" aria-pressed="true">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="m14 6 4 4M5 19c2.5 0 4-1.5 4-4l9-9a2.1 2.1 0 0 0-3-3l-9 9c-2.5 0-4 1.5-4 4v3h3Z" />
+            </svg>
+          </button>
+          <button class="tool-button" type="button" data-tool="eraser" aria-label="Gum" title="Gum" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="m3.5 14.5 9-9a2.1 2.1 0 0 1 3 0l5 5a2.1 2.1 0 0 1 0 3l-7 7h-5l-5-5a2.1 2.1 0 0 1 0-3Z" />
+              <path d="m8 10 8 8" />
+            </svg>
+          </button>
+          <button class="tool-button" id="delete-grid" type="button" aria-label="Herstel standaardontwerp" title="Herstel standaardontwerp">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5" />
+            </svg>
+          </button>
         </div>
       </div>
-      <p class="editor-hint">Delete herstelt het standaardontwerp. Het raster blijft altijd 16 bij 16 pixels.</p>
+      <p class="editor-hint">Herstellen zet het standaardontwerp terug. Het raster blijft altijd 16 bij 16 pixels.</p>
     </section>
   </main>
   <script src="tools.js"></script>
