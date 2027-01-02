@@ -2,8 +2,10 @@ const EndlessRunner = (() => {
   const gameScreen = document.getElementById("game-screen");
   const player = document.getElementById("runner-player");
   const movementSpeed = 240;
-  const pressedDirections = new Set();
+  const pressedDirections = new Map();
+  const activePointers = new Map();
   const directionKeys = new Set(["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"]);
+  const directionButtons = document.querySelectorAll(".game-control");
   let movementX = 0;
   let movementY = 0;
   let playerX = gameScreen.clientWidth * 0.358;
@@ -48,6 +50,22 @@ const EndlessRunner = (() => {
     return direction;
   }
 
+  function pressDirection(source, key) {
+    pressedDirections.set(source, key);
+    updateDirection();
+  }
+
+  function releaseDirection(source) {
+    if (pressedDirections.delete(source)) updateDirection();
+  }
+
+  function releasePointer(event) {
+    const source = activePointers.get(event.pointerId);
+    if (!source) return;
+    activePointers.delete(event.pointerId);
+    releaseDirection(source);
+  }
+
   function updateDirection() {
     movementX = getAxisDirection("ArrowLeft", "ArrowRight");
     movementY = getAxisDirection("ArrowUp", "ArrowDown");
@@ -64,6 +82,7 @@ const EndlessRunner = (() => {
 
   function stopMovement() {
     pressedDirections.clear();
+    activePointers.clear();
     movementX = 0;
     movementY = 0;
     if (animationFrame !== null) window.cancelAnimationFrame(animationFrame);
@@ -106,16 +125,26 @@ const EndlessRunner = (() => {
     if (!directionKeys.has(key) || isControl(event.target)) return;
     event.preventDefault();
     if (event.repeat) return;
-    pressedDirections.add(key);
-    updateDirection();
+    pressDirection(key, key);
   });
 
   document.addEventListener("keyup", (event) => {
     const key = event.code || event.key;
     if (!directionKeys.has(key)) return;
-    pressedDirections.delete(key);
-    updateDirection();
+    releaseDirection(key);
   });
+
+  directionButtons.forEach((button) => {
+    button.addEventListener("pointerdown", (event) => {
+      if (event.button !== 0) return;
+      event.preventDefault();
+      const source = `pointer:${event.pointerId}`;
+      activePointers.set(event.pointerId, source);
+      pressDirection(source, button.dataset.direction);
+    });
+  });
+  window.addEventListener("pointerup", releasePointer);
+  window.addEventListener("pointercancel", releasePointer);
 
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) stopMovement();

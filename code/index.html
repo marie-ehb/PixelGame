@@ -18,7 +18,13 @@
           </div>
         </div>
       </div>
-      <p class="game-instructions">Klik het speelveld en gebruik de pijltjestoetsen om in alle richtingen te bewegen.</p>
+      <div class="game-controls" role="group" aria-label="Bedieningsknoppen voor het speelveld">
+        <button class="game-control game-control--up" type="button" data-direction="ArrowUp" aria-label="Omhoog">↑</button>
+        <button class="game-control game-control--left" type="button" data-direction="ArrowLeft" aria-label="Links">←</button>
+        <button class="game-control game-control--down" type="button" data-direction="ArrowDown" aria-label="Omlaag">↓</button>
+        <button class="game-control game-control--right" type="button" data-direction="ArrowRight" aria-label="Rechts">→</button>
+      </div>
+      <p class="game-instructions">Gebruik de pijltjestoetsen of, op een touchscreen, de bedieningsknoppen om in alle richtingen te bewegen.</p>
     </section>
 
     <section class="editor-panel" aria-labelledby="editor-title">

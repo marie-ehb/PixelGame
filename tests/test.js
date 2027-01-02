@@ -20,12 +20,13 @@
     return Array.prototype.concat.apply([], pixels);
   }
 
-  function dispatchPointer(target, type, button) {
+  function dispatchPointer(target, type, button, pointerId) {
     const EventConstructor = typeof PointerEvent === "function" ? PointerEvent : MouseEvent;
     const event = new EventConstructor(type, {
       bubbles: true,
       cancelable: true,
-      button: button === undefined ? 0 : button
+      button: button === undefined ? 0 : button,
+      pointerId: pointerId === undefined ? 1 : pointerId
     });
     target.dispatchEvent(event);
     return event;
@@ -260,6 +261,28 @@
       document.querySelector(".game-instructions").textContent.includes("alle richtingen"),
       "De scene moet alle richtingen als bediening uitleggen."
     );
+  });
+
+  test("De aanraakknoppen bewegen het personage en stoppen bij loslaten", () => {
+    const startX = EndlessRunner.getPlayerPosition();
+    const startY = EndlessRunner.getPlayerVerticalPosition();
+    const rightButton = document.querySelector('.game-control[data-direction="ArrowRight"]');
+    const upButton = document.querySelector('.game-control[data-direction="ArrowUp"]');
+
+    dispatchPointer(rightButton, "pointerdown", 0, 1);
+    dispatchPointer(upButton, "pointerdown", 0, 2);
+    assert(EndlessRunner.isMoving(), "Een ingedrukte aanraakknop moet beweging starten.");
+    EndlessRunner.updateMovement(250);
+    assert(
+      EndlessRunner.getPlayerPosition() > startX &&
+        EndlessRunner.getPlayerVerticalPosition() < startY,
+      "Twee ingedrukte richtingen moeten diagonale beweging toestaan."
+    );
+
+    dispatchPointer(window, "pointerup", 0, 1);
+    assert(EndlessRunner.isMoving(), "Een andere ingedrukte richting moet blijven bewegen.");
+    dispatchPointer(window, "pointerup", 0, 2);
+    assert(!EndlessRunner.isMoving(), "Loslaten moet de beweging stoppen.");
   });
 
   test("De scene toont geen obstakels, zwarte balken of rood vierkant", () => {

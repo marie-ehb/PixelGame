@@ -49,6 +49,39 @@ body {
   box-shadow: 0 0 0 4px var(--slate);
 }
 
+.game-controls {
+  display: none;
+  grid-template-columns: repeat(3, 3.25rem);
+  grid-template-rows: repeat(2, 3.25rem);
+  justify-content: center;
+  gap: 0.35rem;
+  margin: 1rem auto 0;
+}
+
+.game-control {
+  min-width: 3.25rem;
+  min-height: 3.25rem;
+  border: 0;
+  background: var(--blue);
+  color: #fff;
+  font: inherit;
+  font-size: 1.5rem;
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.game-control--up { grid-column: 2; grid-row: 1; }
+.game-control--left { grid-column: 1; grid-row: 2; }
+.game-control--down { grid-column: 2; grid-row: 2; }
+.game-control--right { grid-column: 3; grid-row: 2; }
+
+.game-control:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+
 .game-background,
 .character-sprite {
   display: grid;
@@ -228,6 +261,10 @@ h1 {
 }
 
 .tool-button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+
+@media (max-width: 759px), (pointer: coarse) {
+  .game-controls { display: grid; }
+}
 
 @media (min-width: 760px) {
   .layout {
