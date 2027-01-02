@@ -25,6 +25,12 @@ De gebruiker krijgt live feedback op de afbeeldingen die hij/zij maakt.
 - Als de speler de personage of achtergrond verwijdert, wordt er een standaard personage en achtergrond gebruikt.
 - Het scherm met personage en achtergrond is altijd zichtbaar.
 - De dimensies van de personage en achtergrond staan vast. 
+- De volgende regels gaan over het spel
+- Het scherm blijft altijd op dezelfde plaats
+- De blauwe obstakels gaan met een constante snelheid naar beneden
+- De blauwe obstakels blijven binnen het witte speelveld en worden aan de rand afgeknipt
+- Het rode vierkant heeft altijd dezelfde verticale positie
+- Het rode vierkant kan van de ene kant naar de andere gaan met de snelheid die bepaald wordt door de intensiteit van het drukken van de spatiebalk
 
 ## Wat er niet in komt
 - Geen aanpassing van code door de gebruiker

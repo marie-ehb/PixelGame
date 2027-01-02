@@ -5,234 +5,167 @@
   }
 
   const tests = [];
-  const pencilButton = document.querySelector('[data-tool="pencil"]');
-  const eraseButton = document.querySelector('[data-tool="erase"]');
-  const deleteButton = document.getElementById("delete-grid");
   const pixelGrid = document.getElementById("pixel-grid");
+  const colorPicker = document.getElementById("color-picker");
 
   function test(name, run) {
     tests.push({ name, run });
   }
 
   function assert(condition, message) {
-    if (!condition) {
-      throw new Error(message);
-    }
+    if (!condition) throw new Error(message);
   }
 
-  function createPixel() {
-    const pixel = document.createElement("button");
-    pixel.type = "button";
-    pixel.className = "pixel";
-    pixel.setAttribute("aria-label", "Pixel 1, 1: wit");
-    return pixel;
-  }
-
-  function dispatchPointer(target, type, button = 0) {
+  function dispatchPointer(target, type, button) {
     const EventConstructor = typeof PointerEvent === "function" ? PointerEvent : MouseEvent;
     const event = new EventConstructor(type, {
       bubbles: true,
       cancelable: true,
-      button
+      button: button === undefined ? 0 : button
     });
     target.dispatchEvent(event);
     return event;
   }
 
-  test("Pencil is standaard actief", () => {
-    PixelTools.setActiveTool("pencil");
-    assert(PixelTools.getActiveTool() === "pencil", "De actieve tool moet pencil zijn.");
-    assert(pencilButton.getAttribute("aria-pressed") === "true", "Pencil moet geselecteerd zijn.");
-  });
-
-  test("Pencil maakt een pixel zwart", () => {
-    const pixel = createPixel();
-    PixelTools.setActiveTool("pencil");
-    PixelTools.applyActiveTool(pixel);
-
-    assert(pixel.classList.contains("pixel--black"), "Pencil moet pixel--black toevoegen.");
-    assert(pixel.getAttribute("aria-label").endsWith(": zwart"), "De aria-label moet zwart zijn.");
-  });
-
-  test("Erase maakt een pixel wit", () => {
-    const pixel = createPixel();
-    pixel.classList.add("pixel--black");
-    pixel.setAttribute("aria-label", "Pixel 1, 1: zwart");
-
-    PixelTools.setActiveTool("erase");
-    PixelTools.applyActiveTool(pixel);
-
-    assert(!pixel.classList.contains("pixel--black"), "Erase moet pixel--black verwijderen.");
-    assert(pixel.getAttribute("aria-label").endsWith(": wit"), "De aria-label moet wit zijn.");
-  });
-
-  test("Delete maakt alle pixels wit", () => {
-    const pixels = pixelGrid.querySelectorAll(".pixel");
-    pixels.forEach((pixel) => {
-      pixel.classList.add("pixel--black");
-      pixel.setAttribute(
-        "aria-label",
-        pixel.getAttribute("aria-label").replace(/: wit$/, ": zwart")
-      );
-    });
-
-    deleteButton.click();
-
-    assert(
-      Array.from(pixels).every((pixel) => !pixel.classList.contains("pixel--black")),
-      "Delete moet alle pixels wit maken."
-    );
-    assert(
-      Array.from(pixels).every((pixel) => pixel.getAttribute("aria-label").endsWith(": wit")),
-      "De aria-labels van alle pixels moeten wit aangeven."
-    );
-  });
-
-  test("Er kan worden gewisseld tussen Pencil en Erase", () => {
-    eraseButton.click();
-    assert(PixelTools.getActiveTool() === "erase", "De Erase-knop moet erase activeren.");
-    assert(eraseButton.getAttribute("aria-pressed") === "true", "Erase moet aria-pressed true krijgen.");
-    assert(pencilButton.getAttribute("aria-pressed") === "false", "Pencil moet gedeactiveerd worden.");
-
-    pencilButton.click();
-    assert(PixelTools.getActiveTool() === "pencil", "De Pencil-knop moet pencil activeren.");
-  });
-
-  test("Een linkermuisklik tekent met het actieve gereedschap", () => {
-    const pixels = pixelGrid.querySelectorAll(".pixel");
-    const pixel = pixels[0];
-
-    PixelTools.setActiveTool("pencil");
-    dispatchPointer(pixel, "pointerdown");
-    dispatchPointer(window, "pointerup");
-    assert(pixel.classList.contains("pixel--black"), "Pencil moet de geklikte pixel inkleuren.");
-
-    PixelTools.setActiveTool("erase");
-    dispatchPointer(pixel, "pointerdown");
-    dispatchPointer(window, "pointerup");
-    assert(!pixel.classList.contains("pixel--black"), "Erase moet de geklikte pixel wissen.");
-  });
-
-  test("Rechtsklik toont geen browsercontextmenu in het raster", () => {
+  function drawFirstPixel(color) {
+    colorPicker.value = color;
+    PixelTools.setActiveTool("brush");
     const pixel = pixelGrid.querySelector(".pixel");
-    const event = new MouseEvent("contextmenu", {
-      bubbles: true,
-      cancelable: true
-    });
+    dispatchPointer(pixel, "pointerdown");
+    dispatchPointer(window, "pointerup");
+    return pixel;
+  }
 
-    pixel.dispatchEvent(event);
-    assert(event.defaultPrevented, "Het contextmenu moet worden geblokkeerd.");
+  test("De editor heeft een vast 16 bij 16 raster en beide previews", () => {
+    assert(pixelGrid.querySelectorAll(".pixel").length === 256, "De editor moet 256 pixels hebben.");
+    assert(
+      document.querySelectorAll("#game-background > span").length === 256 &&
+        document.querySelectorAll("#character-sprite > span").length === 256,
+      "De achtergrond en het personage moeten allebei als raster van 16 bij 16 worden getoond."
+    );
+    assert(
+      PixelEditor.getPixels("character").flat().some(Boolean) &&
+        PixelEditor.getPixels("background").flat().every(Boolean),
+      "Beide previews moeten met een standaardontwerp beginnen."
+    );
   });
 
-  test("Een ongeldige toolnaam wordt geweigerd", () => {
-    let threw = false;
-
-    try {
-      PixelTools.setActiveTool("delete");
-    } catch (error) {
-      threw = true;
-    }
-
-    assert(threw, "Een onbekende toolnaam moet een fout geven.");
+  test("Brush gebruikt elke gekozen kleur", () => {
+    const pixel = drawFirstPixel("#123abc");
+    assert(pixel.dataset.color === "#123abc", "Brush moet de gekozen kleur opslaan.");
+    assert(pixel.style.backgroundColor === "rgb(18, 58, 188)", "De pixel moet de gekozen kleur tonen.");
   });
 
-  test("Endless runner toont een lege rasterweergave", () => {
-    pixelGrid.querySelectorAll(".pixel").forEach((pixel) => {
-      pixel.classList.add("pixel--black");
-    });
+  test("Eraser maakt een pixel transparant", () => {
+    const pixel = pixelGrid.querySelector(".pixel");
+    PixelTools.setActiveTool("eraser");
+    dispatchPointer(pixel, "pointerdown");
+    dispatchPointer(window, "pointerup");
+    assert(!pixel.dataset.color, "Eraser moet de pixelkleur verwijderen.");
+  });
 
-    document.getElementById("endless-runner-button").click();
-
+  test("De twee editors bewaren hun eigen pixelafbeelding", () => {
+    const characterColor = "#123abc";
+    drawFirstPixel(characterColor);
+    document.getElementById("background-button").click();
+    const backgroundColor = pixelGrid.querySelector(".pixel").dataset.color;
+    document.getElementById("character-button").click();
     assert(
-      document.getElementById("editor-title").textContent === "ENDLESS RUNNER",
-      "Het scherm moet de titel ENDLESS RUNNER tonen."
+      pixelGrid.querySelector(".pixel").dataset.color === characterColor,
+      "Terugschakelen moet het personageontwerp bewaren."
     );
-    assert(
-      document.getElementById("speelveld").classList.contains("runner-mode"),
-      "Het speelveld moet de runner-modus krijgen."
-    );
-    assert(
-      Array.from(pixelGrid.querySelectorAll(".pixel")).every(
-        (pixel) => !pixel.classList.contains("pixel--black")
-      ),
-      "Het raster moet wit en dus leeg zijn."
-    );
-    const runnerModeGrid = getComputedStyle(pixelGrid);
-    assert(
-      runnerModeGrid.borderTopWidth === "0px",
-      "Het raster moet in de runner-modus geen buitenrand hebben."
-    );
-    assert(
-      getComputedStyle(pixelGrid.querySelector(".pixel")).borderTopWidth === "0px",
-      "De pixels moeten in de runner-modus geen roosterlijnen hebben."
-    );
-    assert(
-      document.querySelectorAll(".runner-bar").length === 2,
-      "Het runner-scherm moet twee zwarte balken bevatten."
-    );
-    assert(
-      getComputedStyle(document.querySelector(".runner-bar--left")).display === "block",
-      "De linkerbalk moet zichtbaar zijn."
-    );
-    assert(
-      getComputedStyle(document.querySelector(".runner-bar--right")).display === "block",
-      "De rechterbalk moet zichtbaar zijn."
-    );
-    const blueObstacles = document.querySelectorAll(".runner-obstacle");
-    assert(
-      blueObstacles.length === 2,
-      "Het runner-scherm moet twee blauwe obstakels bevatten."
-    );
-    assert(
-      Array.from(blueObstacles).every(
-        (obstacle) => getComputedStyle(obstacle).display === "block"
-      ),
-      "Beide blauwe obstakels moeten zichtbaar zijn."
-    );
-    assert(
-      getComputedStyle(blueObstacles[0]).backgroundColor === "rgb(138, 169, 232)",
-      "De obstakels moeten blauw zijn."
-    );
-    const gridRect = pixelGrid.getBoundingClientRect();
-    const leftObstacleRect = blueObstacles[0].getBoundingClientRect();
-    const rightObstacleRect = blueObstacles[1].getBoundingClientRect();
-    assert(
-      Math.abs(leftObstacleRect.left - gridRect.left) < 1 &&
-        Math.abs(rightObstacleRect.right - gridRect.right) < 1,
-      "De blauwe obstakels moeten tegen de linker- en rechterbinnenrand staan."
-    );
-    assert(
-      document.querySelector(".runner-bar--left").classList.contains("runner-bar--left"),
-      "De linkerbalk moet aan de linkerkant buiten het witte vlak staan."
-    );
-    assert(
-      document.querySelector(".runner-bar--right").classList.contains("runner-bar--right"),
-      "De rechterbalk moet aan de rechterkant buiten het witte vlak staan."
-    );
-    assert(
-      parseFloat(getComputedStyle(document.querySelector(".runner-bar--left")).height) > 0,
-      "De zwarte balken moeten over de volledige hoogte lopen."
-    );
-    const runnerPlayer = document.querySelector(".runner-player");
-    assert(
-      getComputedStyle(runnerPlayer).display === "block",
-      "Het rode vierkant moet zichtbaar zijn in de runner-modus."
-    );
-    assert(
-      getComputedStyle(runnerPlayer).backgroundColor === "rgb(232, 94, 97)",
-      "Het vierkant moet rood zijn."
-    );
-
     document.getElementById("background-button").click();
     assert(
-      getComputedStyle(runnerPlayer).display === "none",
-      "Het rode vierkant moet verborgen zijn buiten de runner-modus."
+      pixelGrid.querySelector(".pixel").dataset.color === backgroundColor,
+      "Terugschakelen moet het achtergrondontwerp bewaren."
+    );
+  });
+
+  test("Delete herstelt het standaardontwerp van alleen de actieve editor", () => {
+    document.getElementById("character-button").click();
+    drawFirstPixel("#123abc");
+    document.getElementById("delete-grid").click();
+    assert(
+      !PixelEditor.getPixels("character")[0][0],
+      "Delete moet de standaardafbeelding van het personage herstellen."
+    );
+    assert(
+      PixelEditor.getPixels("background").flat().every(Boolean),
+      "Delete van het personage mag de achtergrond niet wissen."
+    );
+  });
+
+  test("De spatiebalk laat het personage versnellen en tussen de randen bewegen", () => {
+    const gameScreen = document.getElementById("game-screen");
+    const player = document.getElementById("runner-player");
+    const stageWidth = gameScreen.clientWidth;
+    const maxX = stageWidth - player.offsetWidth;
+    const initialPosition = EndlessRunner.getPlayerPosition();
+    const keydown = new KeyboardEvent("keydown", {
+      bubbles: true,
+      cancelable: true,
+      code: "Space",
+      key: " "
+    });
+    gameScreen.dispatchEvent(keydown);
+    assert(keydown.defaultPrevented, "Spatiebalk mag niet de pagina laten scrollen.");
+    assert(EndlessRunner.isMoving(), "Spatie indrukken moet de speler laten bewegen.");
+    EndlessRunner.updateMovement(500);
+    assert(
+      EndlessRunner.getPlayerPosition() > initialPosition &&
+        EndlessRunner.getMovementSpeed(1000) > EndlessRunner.getMovementSpeed(0),
+      "Langer ingedrukt houden moet de bewegingssnelheid verhogen."
+    );
+    EndlessRunner.updateMovement(20000);
+    assert(
+      EndlessRunner.getPlayerPosition() >= 0 && EndlessRunner.getPlayerPosition() <= maxX,
+      "De speler moet binnen de linker- en rechterrand blijven."
+    );
+    document.dispatchEvent(new KeyboardEvent("keyup", { bubbles: true, code: "Space", key: " " }));
+    const stoppedPosition = EndlessRunner.getPlayerPosition();
+    EndlessRunner.updateMovement(1000);
+    assert(
+      !EndlessRunner.isMoving() && EndlessRunner.getPlayerPosition() === stoppedPosition,
+      "Loslaten moet de speler op zijn huidige plek stoppen."
+    );
+  });
+
+  test("Het speelveld blijft staan, obstakels bewegen en blijven afgeknipt", () => {
+    const gameScreen = document.getElementById("game-screen");
+    const gameRect = gameScreen.getBoundingClientRect();
+    const runnerViewport = document.querySelector(".runner-viewport");
+    const obstacles = document.querySelectorAll(".runner-obstacle");
+    assert(
+      obstacles.length === 2 &&
+        Array.from(obstacles).every((obstacle) =>
+          getComputedStyle(obstacle).animationTimingFunction === "linear"
+        ),
+      "De blauwe obstakels moeten continu met constante snelheid bewegen."
+    );
+    assert(
+      getComputedStyle(runnerViewport).overflow === "hidden",
+      "Obstakels moeten aan de rand van het witte speelveld worden afgeknipt."
+    );
+    assert(
+      document.querySelector(".runner-bar--left").getBoundingClientRect().right <= gameRect.left,
+      "De zwarte zijbalken moeten buiten het speelveld zichtbaar blijven."
+    );
+    assert(
+      Math.abs(
+        document.getElementById("runner-player").getBoundingClientRect().top -
+          (gameRect.top + gameRect.height * 0.444)
+      ) < 1,
+      "De verticale positie van de speler moet vast blijven."
+    );
+    document.getElementById("background-button").click();
+    assert(
+      document.getElementById("game-screen").getBoundingClientRect().top === gameRect.top,
+      "Het speelveld mag niet verschuiven bij het wisselen van editor."
     );
   });
 
   function run() {
     let failures = 0;
-
     tests.forEach(({ name, run: runTest }) => {
       try {
         runTest();
@@ -242,7 +175,6 @@
         console.error(`FAIL: ${name}`, error);
       }
     });
-
     console.log(`${tests.length - failures}/${tests.length} tests geslaagd`);
     return failures === 0;
   }
