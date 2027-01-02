@@ -21,6 +21,7 @@ De gebruiker krijgt live feedback op de afbeeldingen die hij/zij maakt.
 ## De regels 
 - De gebruiker kan elke kleur van de kleurenwiel gebruiken in de pixel editor.
 - De personage en achtergrond hebben afzonderlijke pixel editors. 
+- De achtergrond, het personage en de gekozen kleur blijven bewaard na het herladen van de app.
 - Een pixel editor heeft meerdere buttons: brush, eraser en delete
 - Als de speler de personage of achtergrond verwijdert, wordt er een standaard personage en achtergrond gebruikt.
 - Het scherm met personage en achtergrond is altijd zichtbaar.

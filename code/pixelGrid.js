@@ -1,5 +1,6 @@
 const PixelEditor = (() => {
   const SIZE = 16;
+  const STORAGE_KEY = "pixelgame.editorState";
   const pixelGrid = document.getElementById("pixel-grid");
   const colorPicker = document.getElementById("color-picker");
   const editorTitle = document.getElementById("editor-title");
@@ -71,6 +72,28 @@ const PixelEditor = (() => {
     return pixels.map((row) => row.slice());
   }
 
+  function isPixelData(pixels) {
+    return Array.isArray(pixels) &&
+      pixels.length === SIZE &&
+      pixels.every((row) =>
+        Array.isArray(row) &&
+        row.length === SIZE &&
+        row.every((color) => color === null || (typeof color === "string" && /^#[0-9a-f]{6}$/i.test(color)))
+      );
+  }
+
+  function readSavedState() {
+    const savedState = localStorage.getItem(STORAGE_KEY);
+    if (!savedState) return null;
+
+    try {
+      return JSON.parse(savedState);
+    } catch (error) {
+      console.error("Opgeslagen editorinstellingen konden niet worden gelezen.", error);
+      return null;
+    }
+  }
+
   function createPixelGrid() {
     for (let row = 0; row < SIZE; row++) {
       for (let column = 0; column < SIZE; column++) {
@@ -101,11 +124,22 @@ const PixelEditor = (() => {
     character: defaultCharacter(),
     background: defaultBackground()
   };
+  const savedState = readSavedState();
   const assets = {
-    character: clonePixels(defaults.character),
-    background: clonePixels(defaults.background)
+    character: savedState && isPixelData(savedState.character)
+      ? clonePixels(savedState.character)
+      : clonePixels(defaults.character),
+    background: savedState && isPixelData(savedState.background)
+      ? clonePixels(savedState.background)
+      : clonePixels(defaults.background)
   };
-  let activeAsset = "character";
+  if (savedState && typeof savedState.color === "string" && /^#[0-9a-f]{6}$/i.test(savedState.color)) {
+    colorPicker.value = savedState.color;
+  }
+  let activeAsset = savedState &&
+    (savedState.activeAsset === "character" || savedState.activeAsset === "background")
+    ? savedState.activeAsset
+    : "character";
 
   function readEditorPixels() {
     const pixels = Array.from(pixelGrid.querySelectorAll(".pixel"));
@@ -130,6 +164,15 @@ const PixelEditor = (() => {
     renderPixels(characterPreview, assets.character);
   }
 
+  function saveState() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      character: assets.character,
+      background: assets.background,
+      activeAsset,
+      color: colorPicker.value
+    }));
+  }
+
   function saveActiveAsset() {
     assets[activeAsset] = readEditorPixels();
   }
@@ -145,27 +188,37 @@ const PixelEditor = (() => {
     tabs.character.setAttribute("aria-selected", String(activeAsset === "character"));
     tabs.background.setAttribute("aria-selected", String(activeAsset === "background"));
     editorTitle.textContent = `Pixel Editor: ${activeAsset === "character" ? "Personage" : "Achtergrond"}`;
+    saveState();
   }
 
   function updatePreview() {
     saveActiveAsset();
     renderPreviews();
+    saveState();
   }
 
   function resetActiveAsset() {
     assets[activeAsset] = clonePixels(defaults[activeAsset]);
     loadAsset(activeAsset);
     renderPreviews();
+    saveState();
   }
 
   createPixelGrid();
   loadAsset(activeAsset);
+  tabs.character.setAttribute("aria-selected", String(activeAsset === "character"));
+  tabs.background.setAttribute("aria-selected", String(activeAsset === "background"));
+  editorTitle.textContent = `Pixel Editor: ${activeAsset === "character" ? "Personage" : "Achtergrond"}`;
   renderPreviews();
   PixelTools.setupDrawing(pixelGrid, colorPicker, updatePreview);
 
   tabs.character.addEventListener("click", () => selectAsset("character"));
   tabs.background.addEventListener("click", () => selectAsset("background"));
   document.getElementById("delete-grid").addEventListener("click", resetActiveAsset);
+  colorPicker.addEventListener("input", () => {
+    saveActiveAsset();
+    saveState();
+  });
 
   return {
     getActiveAsset: () => activeAsset,

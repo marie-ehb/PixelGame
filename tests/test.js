@@ -136,6 +136,28 @@
     );
   });
 
+  test("Ontwerpen en de gekozen kleur worden bewaard voor herladen", () => {
+    document.getElementById("character-button").click();
+    drawFirstPixel("#123abc");
+    colorPicker.value = "#456def";
+    colorPicker.dispatchEvent(new Event("input", { bubbles: true }));
+    document.getElementById("background-button").click();
+    drawFirstPixel("#abcdef");
+    colorPicker.value = "#456def";
+    colorPicker.dispatchEvent(new Event("input", { bubbles: true }));
+
+    const savedState = JSON.parse(localStorage.getItem("pixelgame.editorState"));
+    assert(
+      savedState.character[0][0] === "#123abc" &&
+        savedState.background[0][0] === "#abcdef",
+      "Beide ontwerpen moeten in de browseropslag worden bewaard."
+    );
+    assert(
+      savedState.color === "#456def" && savedState.activeAsset === "background",
+      "De gekozen kleur en actieve editor moeten in de browseropslag worden bewaard."
+    );
+  });
+
   test("Delete herstelt het standaardontwerp van alleen de actieve editor", () => {
     document.getElementById("character-button").click();
     drawFirstPixel("#123abc");
@@ -292,5 +314,5 @@
   }
 
   window.ToolTests = { run };
-  run();
+  if (new URLSearchParams(window.location.search).has("test")) run();
 })();
