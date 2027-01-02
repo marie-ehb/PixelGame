@@ -115,8 +115,8 @@
       "Elke gereedschapsknop moet een icoon en toegankelijke naam hebben, zonder zichtbare tekst."
     );
     assert(
-      buttons.every((button) => getComputedStyle(button).backgroundColor === "rgb(163, 174, 236)"),
-      "Alle gereedschapsknoppen moeten de kleur #a3aeec hebben."
+      buttons.every((button) => getComputedStyle(button).backgroundColor === "rgb(109, 127, 232)"),
+      "Alle gereedschapsknoppen moeten de kleur #6d7fe8 hebben."
     );
   });
 
