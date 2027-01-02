@@ -27,10 +27,8 @@ De gebruiker krijgt live feedback op de afbeeldingen die hij/zij maakt.
 - De dimensies van de personage en achtergrond staan vast. 
 - De volgende regels gaan over het spel
 - Het scherm blijft altijd op dezelfde plaats
-- De blauwe obstakels gaan met een constante snelheid naar beneden
-- De blauwe obstakels blijven binnen het witte speelveld en worden aan de rand afgeknipt
-- Het rode vierkant heeft altijd dezelfde verticale positie
-- Het rode vierkant kan van de ene kant naar de andere gaan met de snelheid die bepaald wordt door de intensiteit van het drukken van de spatiebalk
+- De speler heeft altijd dezelfde verticale positie
+- De speler wordt gecontroleerd door de gebruiker, de linkse pijl is links, de rechtse pijl is rechts 
 
 ## Wat er niet in komt
 - Geen aanpassing van code door de gebruiker

@@ -98,26 +98,6 @@ h1 {
   pointer-events: none;
 }
 
-.runner-obstacle {
-  position: absolute;
-  z-index: 1;
-  width: 4.2%;
-  height: 58%;
-  background: #8aa9e8;
-  animation: runner-obstacle-down 4s linear infinite;
-}
-
-.runner-obstacle--left {
-  top: 5.7%;
-  left: 0;
-}
-
-.runner-obstacle--right {
-  top: 39.1%;
-  right: 0;
-  animation-delay: -2s;
-}
-
 .runner-player {
   position: absolute;
   z-index: 2;
@@ -127,17 +107,11 @@ h1 {
   place-items: stretch;
   width: 16.9%;
   aspect-ratio: 1;
-  background: #e85e61;
 }
 
 .character-sprite {
   width: 100%;
   height: 100%;
-}
-
-@keyframes runner-obstacle-down {
-  from { transform: translateY(-172.4%); }
-  to { transform: translateY(172.4%); }
 }
 
 .editor-panel h1 { margin-bottom: 0.75rem; }
